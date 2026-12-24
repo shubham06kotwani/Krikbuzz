@@ -1,8 +1,21 @@
 import type { FastifyInstance } from "fastify";
+import { z } from "zod";
 import { prisma } from "../plugins/prisma.js";
 import { requireRole } from "../plugins/auth.js";
 import { recordBall, resetDemoMatch } from "../services/matchEngine.js";
-import { generateRandomBall } from "../services/simulator.js";
+import {
+  generateBallForOutcome,
+  generateRandomBall,
+  type SimulateOutcome
+} from "../services/simulator.js";
+
+const simulateBodySchema = z
+  .object({
+    outcome: z
+      .enum(["0", "1", "2", "4", "6", "wicket", "wide", "no_ball"])
+      .optional()
+  })
+  .optional();
 
 export async function simulateRoutes(app: FastifyInstance) {
   app.post<{ Params: { id: string } }>(
@@ -17,7 +30,16 @@ export async function simulateRoutes(app: FastifyInstance) {
         return reply.code(404).send({ error: "Match not found" });
       }
 
-      const result = await recordBall(match.id, generateRandomBall());
+      const parsed = simulateBodySchema.safeParse(request.body);
+      const outcome: SimulateOutcome | undefined = parsed.success
+        ? parsed.data?.outcome
+        : undefined;
+
+      const ballInput = outcome
+        ? generateBallForOutcome(outcome)
+        : generateRandomBall();
+
+      const result = await recordBall(match.id, ballInput);
       if (result.inningsEnded) {
         await resetDemoMatch(match.id);
       }

@@ -1,10 +1,10 @@
 {
   "name": "Krikbuzz Live",
   "short_name": "Krikbuzz",
-  "description": "Real-time cricket match centre with live commentary, predictions, and fan chat.",
+  "description": "Real-time cricket match centre with live commentary, analytics, predictions, and fan chat.",
   "start_url": "/matches/demo",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#10b981",
+  "background_color": "#070b14",
+  "theme_color": "#0f172a",
   "orientation": "portrait"
 }

@@ -30,6 +30,40 @@ function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+export type SimulateOutcome =
+  | "0"
+  | "1"
+  | "2"
+  | "4"
+  | "6"
+  | "wicket"
+  | "wide"
+  | "no_ball";
+
+export function generateBallForOutcome(outcome: SimulateOutcome): BallInput {
+  const batter = pick(BATTERS);
+  const bowler = pick(BOWLERS);
+
+  if (outcome === "wide") {
+    return { batter, bowler, runs: 0, extras: 1, extraType: "wide", isWicket: false };
+  }
+  if (outcome === "no_ball") {
+    return { batter, bowler, runs: 1, extras: 1, extraType: "no_ball", isWicket: false };
+  }
+  if (outcome === "wicket") {
+    return {
+      batter,
+      bowler,
+      runs: 0,
+      extras: 0,
+      extraType: null,
+      isWicket: true,
+      wicketType: pick(WICKET_TYPES)
+    };
+  }
+  return { batter, bowler, runs: Number(outcome), isWicket: false };
+}
+
 export function generateRandomBall(): BallInput {
   const roll = Math.random();
   const batter = pick(BATTERS);

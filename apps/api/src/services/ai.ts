@@ -49,13 +49,23 @@ function isRateLimitError(error: unknown): boolean {
   );
 }
 
+function sanitizeErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  return raw
+    .replace(/AIza[0-9A-Za-z_-]+/g, "[REDACTED_GEMINI_KEY]")
+    .replace(/gsk_[0-9A-Za-z_-]+/g, "[REDACTED_GROQ_KEY]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 300);
+}
+
 function markProviderFailure(provider: ProviderName, error: unknown): void {
   const rateLimited = isRateLimitError(error);
   const durationMs = rateLimited ? RATE_LIMIT_COOLDOWN_MS : ERROR_COOLDOWN_MS;
   cooldownUntil[provider] = Date.now() + durationMs;
   const label = rateLimited ? "rate-limited/quota reached" : "error";
   console.warn(
-    `AI provider "${provider}" ${label}; cooling down for ${Math.round(durationMs / 1000)}s.`
+    `AI provider "${provider}" ${label}; cooling down for ${Math.round(durationMs / 1000)}s. Detail: ${sanitizeErrorMessage(error)}`
   );
 }
 

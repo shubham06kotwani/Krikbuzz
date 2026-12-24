@@ -26,6 +26,28 @@ interface MatchState {
   setStatus: (status: MatchState["status"]) => void;
 }
 
+let cacheWriteTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleSnapshotSave(getState: () => MatchState) {
+  if (cacheWriteTimer) {
+    return;
+  }
+  cacheWriteTimer = setTimeout(() => {
+    cacheWriteTimer = null;
+    const state = getState();
+    if (!state.scoreboard) {
+      return;
+    }
+    void saveMatchSnapshot({
+      matchId: state.matchId,
+      scoreboard: state.scoreboard,
+      balls: state.balls,
+      lastSeq: state.lastSeq,
+      savedAt: state.lastSyncedAt ?? Date.now()
+    });
+  }, 2000);
+}
+
 export const useMatchStore = create<MatchState>((set, get) => ({
   matchId: "demo",
   scoreboard: null,
@@ -68,37 +90,33 @@ export const useMatchStore = create<MatchState>((set, get) => ({
     }
   },
 
-  applyBall: (ball, scoreboard) =>
+  applyBall: (ball, scoreboard) => {
     set((state) => {
       if (state.balls.some((item) => item.seq === ball.seq)) {
         return state;
       }
       const nextBalls = [ball, ...state.balls].slice(0, 120);
       const nextSeq = Math.max(state.lastSeq, ball.seq);
-      const now = Date.now();
-
-      void saveMatchSnapshot({
-        matchId: state.matchId,
-        scoreboard,
-        balls: nextBalls,
-        lastSeq: nextSeq,
-        savedAt: now
-      });
-
       return {
         scoreboard,
         balls: nextBalls,
         lastSeq: nextSeq,
-        lastSyncedAt: now
+        lastSyncedAt: Date.now()
       };
-    }),
+    });
+    scheduleSnapshotSave(get);
+  },
 
   applyCommentary: (seq, text) =>
-    set((state) => ({
-      balls: state.balls.map((item) =>
-        item.seq === seq ? { ...item, commentary: text } : item
-      )
-    })),
+    set((state) => {
+      const idx = state.balls.findIndex((item) => item.seq === seq);
+      if (idx === -1 || state.balls[idx].commentary === text) {
+        return state;
+      }
+      const nextBalls = state.balls.slice();
+      nextBalls[idx] = { ...nextBalls[idx], commentary: text };
+      return { balls: nextBalls };
+    }),
 
   addChat: (message) =>
     set((state) => {
@@ -112,5 +130,6 @@ export const useMatchStore = create<MatchState>((set, get) => ({
 
   setSummary: (innings, highlights) => set({ summary: { innings, highlights } }),
 
-  setStatus: (status) => set({ status })
+  setStatus: (status) =>
+    set((state) => (state.status === status ? state : { status }))
 }));

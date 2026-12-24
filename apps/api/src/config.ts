@@ -7,9 +7,9 @@ const envSchema = z.object({
   REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
   JWT_SECRET: z.string().min(8).default("krikbuzz-dev-secret-change-me"),
   GEMINI_API_KEY: z.string().optional().default(""),
-  GEMINI_MODEL: z.string().optional().default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().optional().default("gemini-3.5-flash-lite"),
   GROQ_API_KEY: z.string().optional().default(""),
-  GROQ_MODEL: z.string().optional().default("llama-3.1-8b-instant"),
+  GROQ_MODEL: z.string().optional().default("openai/gpt-oss-20b"),
   AI_PROVIDER: z.enum(["auto", "gemini", "groq"]).optional().default("auto"),
   ENABLE_SIMULATOR: z.string().optional().default("true")
 });
