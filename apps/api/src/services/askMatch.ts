@@ -1,11 +1,6 @@
-import { GoogleGenAI } from "@google/genai";
-import { config } from "../config.js";
 import { prisma } from "../plugins/prisma.js";
 import { computeScoreboard } from "./matchEngine.js";
-
-const ai = config.geminiApiKey
-  ? new GoogleGenAI({ apiKey: config.geminiApiKey })
-  : null;
+import { generateAiText, isAiEnabled } from "./ai.js";
 
 interface MatchContext {
   title: string;
@@ -140,22 +135,20 @@ export async function answerMatchQuestion(
     recentBalls
   };
 
-  if (!ai) {
+  if (!isAiEnabled()) {
     return buildFallbackAnswer(question, context);
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: `You are Krikbuzz Live's match assistant. Answer the user's question concisely in 1-2 sentences using ONLY the match data below. If the data cannot answer it, say you don't have that information yet.
+    const result = await generateAiText({
+      prompt: `You are Krikbuzz Live's match assistant. Answer the user's question concisely in 1-2 sentences using ONLY the match data below. If the data cannot answer it, say you don't have that information yet.
 
 Match data: ${JSON.stringify(context)}
 Question: ${question}`,
-      config: { temperature: 0.2 }
+      temperature: 0.2
     });
 
-    const answer = (response.text ?? "").trim();
-    return answer || buildFallbackAnswer(question, context);
+    return result?.text || buildFallbackAnswer(question, context);
   } catch (error) {
     console.warn("Ask match AI failed, using fallback:", error);
     return buildFallbackAnswer(question, context);

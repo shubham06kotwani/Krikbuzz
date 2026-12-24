@@ -1,10 +1,5 @@
-import { GoogleGenAI } from "@google/genai";
-import { config } from "../config.js";
 import { redis } from "../plugins/redis.js";
-
-const ai = config.geminiApiKey
-  ? new GoogleGenAI({ apiKey: config.geminiApiKey })
-  : null;
+import { generateAiText, isAiEnabled } from "./ai.js";
 
 export async function checkChatRateLimit(userId: string): Promise<boolean> {
   const key = `ratelimit:chat:${userId}`;
@@ -18,7 +13,7 @@ export async function checkChatRateLimit(userId: string): Promise<boolean> {
 export async function moderateChatText(
   text: string
 ): Promise<{ allowed: boolean; reason: string }> {
-  if (!ai) {
+  if (!isAiEnabled()) {
     return { allowed: true, reason: "ok" };
   }
 
@@ -30,16 +25,17 @@ Return strictly JSON with shape {"allowed": boolean, "reason": string}.
 Message: """${text}"""`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        temperature: 0,
-        responseMimeType: "application/json"
-      }
+    const result = await generateAiText({
+      prompt,
+      temperature: 0,
+      json: true
     });
 
-    const parsed = JSON.parse(response.text ?? '{"allowed":true,"reason":"ok"}') as {
+    if (!result) {
+      return { allowed: true, reason: "moderation_unavailable" };
+    }
+
+    const parsed = JSON.parse(result.text) as {
       allowed?: boolean;
       reason?: string;
     };

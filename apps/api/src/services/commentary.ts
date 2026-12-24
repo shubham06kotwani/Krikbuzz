@@ -1,12 +1,7 @@
-import { GoogleGenAI } from "@google/genai";
 import type { BallDTO, ScoreboardDTO } from "@krikbuzz/shared";
-import { config } from "../config.js";
 import { prisma } from "../plugins/prisma.js";
 import { matchHub } from "../ws/hub.js";
-
-const ai = config.geminiApiKey
-  ? new GoogleGenAI({ apiKey: config.geminiApiKey })
-  : null;
+import { generateAiText, isAiEnabled } from "./ai.js";
 
 export async function generateBallCommentary(
   matchId: string,
@@ -14,7 +9,7 @@ export async function generateBallCommentary(
   ball: BallDTO,
   scoreboard: ScoreboardDTO
 ) {
-  if (!ai) {
+  if (!isAiEnabled()) {
     return;
   }
 
@@ -31,13 +26,12 @@ export async function generateBallCommentary(
       score: `${scoreboard.runs}/${scoreboard.wickets}`
     };
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: `Write exactly one energetic cricket commentary line of max 18 words. Use only this ball data. Do not invent venues, records, or extra names: ${JSON.stringify(payload)}`,
-      config: { temperature: 0.7 }
+    const result = await generateAiText({
+      prompt: `Write exactly one energetic cricket commentary line of max 18 words. Use only this ball data. Do not invent venues, records, or extra names: ${JSON.stringify(payload)}`,
+      temperature: 0.7
     });
 
-    const text = (response.text ?? "").replace(/\s+/g, " ").trim();
+    const text = (result?.text ?? "").replace(/\s+/g, " ").trim();
     if (!text) {
       return;
     }
@@ -58,7 +52,7 @@ export async function generateBallCommentary(
 }
 
 export async function generateInningsSummary(matchId: string, innings: number) {
-  if (!ai) {
+  if (!isAiEnabled()) {
     return;
   }
 
@@ -88,13 +82,12 @@ export async function generateInningsSummary(matchId: string, innings: number) {
       batterRuns
     };
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: `Summarize this cricket innings in exactly 3 short bullet highlights using only this JSON data: ${JSON.stringify(summaryData)}`,
-      config: { temperature: 0.2 }
+    const result = await generateAiText({
+      prompt: `Summarize this cricket innings in exactly 3 short bullet highlights using only this JSON data: ${JSON.stringify(summaryData)}`,
+      temperature: 0.2
     });
 
-    const highlights = (response.text ?? "")
+    const highlights = (result?.text ?? "")
       .split("\n")
       .map((line) => line.replace(/^[-*•\d.]+\s*/, "").trim())
       .filter(Boolean)
