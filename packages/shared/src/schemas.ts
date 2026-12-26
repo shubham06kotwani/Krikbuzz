@@ -24,3 +24,7 @@ export const chatSchema = z.object({
 export const askSchema = z.object({
   question: z.string().min(2).max(300)
 });
+
+export const reactionSchema = z.object({
+  type: z.enum(["fire", "clap", "shock", "six"])
+});

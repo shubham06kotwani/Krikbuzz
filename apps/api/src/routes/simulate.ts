@@ -2,7 +2,11 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { prisma } from "../plugins/prisma.js";
 import { requireRole } from "../plugins/auth.js";
-import { recordBall, resetDemoMatch } from "../services/matchEngine.js";
+import {
+  recordBall,
+  resetDemoMatch,
+  startSecondInnings
+} from "../services/matchEngine.js";
 import {
   generateBallForOutcome,
   generateRandomBall,
@@ -11,6 +15,7 @@ import {
 
 const simulateBodySchema = z
   .object({
+    action: z.enum(["next_innings", "reset"]).optional(),
     outcome: z
       .enum(["0", "1", "2", "4", "6", "wicket", "wide", "no_ball"])
       .optional()
@@ -31,6 +36,18 @@ export async function simulateRoutes(app: FastifyInstance) {
       }
 
       const parsed = simulateBodySchema.safeParse(request.body);
+      const action = parsed.success ? parsed.data?.action : undefined;
+
+      if (action === "next_innings") {
+        const res = await startSecondInnings(match.id);
+        return reply.code(200).send(res);
+      }
+
+      if (action === "reset") {
+        await resetDemoMatch(match.id);
+        return reply.code(200).send({ reset: true });
+      }
+
       const outcome: SimulateOutcome | undefined = parsed.success
         ? parsed.data?.outcome
         : undefined;
@@ -40,7 +57,7 @@ export async function simulateRoutes(app: FastifyInstance) {
         : generateRandomBall();
 
       const result = await recordBall(match.id, ballInput);
-      if (result.inningsEnded) {
+      if (result.matchEnded) {
         await resetDemoMatch(match.id);
       }
 

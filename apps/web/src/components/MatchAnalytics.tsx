@@ -95,9 +95,9 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
     const breakdown = [
       { label: "Dots", count: dots, color: "bg-slate-400 dark:bg-slate-500" },
       { label: "1s–3s", count: onesTwosThrees, color: "bg-sky-500" },
-      { label: "4s", count: fours, color: "bg-cyan-600" },
-      { label: "6s", count: sixes, color: "bg-orange-500" },
-      { label: "Extras", count: extrasCount, color: "bg-amber-500" }
+      { label: "4s", count: fours, color: "bg-emerald-600" },
+      { label: "6s", count: sixes, color: "bg-slate-600" },
+      { label: "Extras", count: extrasCount, color: "bg-slate-500" }
     ].map((item) => ({
       ...item,
       pct: Math.round((item.count / totalBalls) * 100)
@@ -116,16 +116,16 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
       fours,
       sixes,
       phases: [
-        { name: "Powerplay (1–6)", ...calcPhase(0, 5), color: "bg-cyan-600" },
-        { name: "Middle (7–15)", ...calcPhase(6, 14), color: "bg-[#1d4ed8]" },
-        { name: "Death (16–20)", ...calcPhase(15, 19), color: "bg-orange-500" }
+        { name: "Powerplay (1–6)", ...calcPhase(0, 5), color: "bg-emerald-600" },
+        { name: "Middle (7–15)", ...calcPhase(6, 14), color: "bg-[#009270]" },
+        { name: "Death (16–20)", ...calcPhase(15, 19), color: "bg-slate-600" }
       ]
     };
   }, [balls, innings]);
 
   if (!analytics) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-white/10 dark:bg-[#101726]">
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-white/10 dark:bg-[#131a22]">
         <BarChart3 className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
         <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
           Analytics warming up
@@ -165,23 +165,23 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
     <div className="space-y-4">
       {/* KPI summary row */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-[#101726]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-[#131a22]">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Boundaries
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-cyan-700 dark:text-cyan-400">
+          <p className="mt-1 text-xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
             {analytics.fours}×4 · {analytics.sixes}×6
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-[#101726]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-[#131a22]">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Boundary %
           </p>
-          <p className="mt-1 text-xl font-extrabold tabular-nums text-orange-600 dark:text-orange-400">
+          <p className="mt-1 text-xl font-extrabold tabular-nums text-slate-600 dark:text-slate-400">
             {analytics.boundaryRunsPct}%
           </p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-[#101726]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-white/10 dark:bg-[#131a22]">
           <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Overs Analysed
           </p>
@@ -192,10 +192,10 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
       </div>
 
       {/* Runs per Over */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#101726]">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131a22]">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <BarChart3 className="h-4 w-4 text-[#1d4ed8] dark:text-sky-400" aria-hidden="true" />
+            <BarChart3 className="h-4 w-4 text-[#009270] dark:text-emerald-400" aria-hidden="true" />
             Runs per Over
           </div>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -209,10 +209,10 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
               const heightPct = Math.max(8, Math.round((over.runs / analytics.maxOverRuns) * 100));
               const barColor =
                 over.runs >= 12
-                  ? "bg-gradient-to-t from-orange-600 to-amber-400"
+                  ? "bg-gradient-to-t from-slate-600 to-slate-400"
                   : over.runs >= 7
-                    ? "bg-gradient-to-t from-[#1d4ed8] to-sky-400"
-                    : "bg-gradient-to-t from-cyan-600 to-cyan-400";
+                    ? "bg-gradient-to-t from-[#009270] to-emerald-400"
+                    : "bg-gradient-to-t from-emerald-600 to-emerald-400";
 
               return (
                 <div
@@ -256,10 +256,10 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
       </section>
 
       {/* Score Progression */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#101726]">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131a22]">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <TrendingUp className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+            <TrendingUp className="h-4 w-4 text-sky-600 dark:text-emerald-400" aria-hidden="true" />
             Score Progression
           </div>
           <span className="text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
@@ -276,8 +276,8 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
           >
             <defs>
               <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#1d4ed8" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#009270" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#009270" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -310,7 +310,7 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
               <path
                 d={linePath}
                 fill="none"
-                stroke="#1d4ed8"
+                stroke="#009270"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -325,8 +325,8 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
                   r={over.wickets > 0 ? 5.5 : 3.5}
                   className={
                     over.wickets > 0
-                      ? "fill-rose-500 stroke-white dark:stroke-[#101726]"
-                      : "fill-[#1d4ed8] stroke-white dark:stroke-[#101726]"
+                      ? "fill-rose-500 stroke-white dark:stroke-[#131a22]"
+                      : "fill-[#009270] stroke-white dark:stroke-[#131a22]"
                   }
                   strokeWidth="1.5"
                 >
@@ -342,9 +342,9 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
 
       {/* Scoring Breakdown & Phase Rates */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#101726]">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#131a22]">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <PieChart className="h-4 w-4 text-orange-500" aria-hidden="true" />
+            <PieChart className="h-4 w-4 text-slate-600" aria-hidden="true" />
             Ball Breakdown
           </div>
 
@@ -379,9 +379,9 @@ export const MatchAnalytics = memo(function MatchAnalytics() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#101726]">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#131a22]">
           <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <Flame className="h-4 w-4 text-orange-500" aria-hidden="true" />
+            <Flame className="h-4 w-4 text-slate-600" aria-hidden="true" />
             Phase Run Rates
           </div>
 

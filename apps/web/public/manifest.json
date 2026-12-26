@@ -4,7 +4,7 @@
   "description": "Real-time cricket match centre with live commentary, analytics, predictions, and fan chat.",
   "start_url": "/matches/demo",
   "display": "standalone",
-  "background_color": "#070b14",
-  "theme_color": "#0f172a",
+  "background_color": "#0b1015",
+  "theme_color": "#009270",
   "orientation": "portrait"
 }

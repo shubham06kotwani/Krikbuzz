@@ -98,15 +98,15 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f4f6fb] text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] shadow-md shadow-blue-950/20">
+    <div className="min-h-screen bg-[#f2f5f7] text-slate-900 dark:bg-[#0b1015] dark:text-slate-100">
+      <header className="sticky top-0 z-30 bg-[#009270] shadow-md shadow-emerald-950/20">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-amber-400 text-sm font-black text-slate-950 shadow-md shadow-orange-500/30">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-black text-[#009270] shadow-sm">
               K
             </span>
             <span className="text-lg font-extrabold tracking-tight text-white">
-              krikbuzz<span className="font-semibold text-orange-400">.live</span>
+              krikbuzz<span className="font-normal text-emerald-100">.live</span>
             </span>
           </Link>
 
@@ -120,7 +120,7 @@ export default function HomePage() {
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#1d4ed8] shadow-sm transition hover:bg-blue-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#009270] shadow-sm transition hover:bg-emerald-50"
             >
               <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
               Log In
@@ -131,7 +131,7 @@ export default function HomePage() {
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         {/* Hero */}
-        <section className="relative overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#1d4ed8] via-[#1e40af] to-[#172554] p-6 text-white shadow-xl shadow-blue-950/15 sm:p-9 dark:border-white/10 dark:from-[#1d4ed8]/35 dark:via-[#101726] dark:to-[#070b14]">
+        <section className="relative overflow-hidden rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-[#009270] via-[#007a5e] to-[#0f3d33] p-6 text-white shadow-xl shadow-emerald-950/15 sm:p-9 dark:border-white/10 dark:from-[#009270]/35 dark:via-[#131a22] dark:to-[#0b1015]">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-sm">
               <Radio className="h-3 w-3" aria-hidden="true" />
@@ -139,9 +139,9 @@ export default function HomePage() {
             </span>
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Every Ball. Every Stat.{" "}
-              <span className="text-amber-300 dark:text-sky-300">Sub-Second Live.</span>
+              <span className="text-slate-300 dark:text-emerald-300">Sub-Second Live.</span>
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-blue-50/90 dark:text-slate-300">
+            <p className="mt-2.5 text-sm leading-relaxed text-emerald-50/90 dark:text-slate-300">
               Follow cricket the way fans love — sticky score ticker, live
               English commentary, win probability bar, runs-per-over &amp;
               score progression analytics, over predictions, and reconnect
@@ -150,7 +150,7 @@ export default function HomePage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/matches/demo"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-2.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-500/25 transition hover:from-orange-400 hover:to-amber-400"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-[#007a5e] shadow-lg shadow-black/15 transition hover:bg-emerald-50 dark:bg-[#009270] dark:text-white dark:hover:bg-[#00a881]"
               >
                 Watch Live Match
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -159,7 +159,7 @@ export default function HomePage() {
                 href="/login"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
               >
-                <Trophy className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                <Trophy className="h-4 w-4 text-slate-300" aria-hidden="true" />
                 Join Predictions
               </Link>
             </div>
@@ -177,31 +177,31 @@ export default function HomePage() {
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {loading ? (
-              <div className="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#101726]" />
+              <div className="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#131a22]" />
             ) : matches.length > 0 ? (
               matches.map((match) => (
                 <Link
                   key={match.id}
                   href={`/matches/${match.id}`}
-                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#1d4ed8] hover:shadow-lg dark:border-white/10 dark:bg-[#101726] dark:hover:border-[#1d4ed8]/70"
+                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#009270] hover:shadow-lg dark:border-white/10 dark:bg-[#131a22] dark:hover:border-[#009270]/70"
                 >
                   <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.02]">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                       <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
                       {match.status} · T20
                     </span>
-                    <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-[#1e40af] dark:bg-white/10 dark:text-slate-300">
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#007a5e] dark:bg-white/10 dark:text-slate-300">
                       Innings {match.innings}
                     </span>
                   </div>
 
                   <div className="p-4">
-                    <p className="text-sm font-extrabold text-slate-900 group-hover:text-[#1d4ed8] dark:text-white dark:group-hover:text-sky-300">
+                    <p className="text-sm font-extrabold text-slate-900 group-hover:text-[#009270] dark:text-white dark:group-hover:text-emerald-300">
                       {match.title}
                     </p>
                     <div className="mt-3 space-y-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#1d4ed8]/15 text-[11px] font-black text-[#1e40af] dark:bg-[#1d4ed8]/25 dark:text-sky-300">
+                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#009270]/15 text-[11px] font-black text-[#007a5e] dark:bg-[#009270]/25 dark:text-emerald-300">
                           {getInitials(match.teamA)}
                         </span>
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
@@ -218,7 +218,7 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold text-[#1d4ed8] dark:border-white/10 dark:text-sky-400">
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold text-[#009270] dark:border-white/10 dark:text-emerald-400">
                       <span>Open Live Match Centre</span>
                       <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </div>
@@ -228,13 +228,13 @@ export default function HomePage() {
             ) : (
               <div className="space-y-3 md:col-span-2">
                 {error ? (
-                  <p className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p className="rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs font-medium text-slate-700 dark:border-slate-500/30 dark:bg-slate-500/10 dark:text-slate-200">
                     {error}
                   </p>
                 ) : null}
                 <Link
                   href="/matches/demo"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#2563eb]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#009270] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#00a881]"
                 >
                   Open Demo Match Centre
                   <ChevronRight className="h-4 w-4" />
@@ -251,9 +251,9 @@ export default function HomePage() {
             return (
               <div
                 key={feat.title}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#101726]"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#131a22]"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#1d4ed8] dark:bg-[#1d4ed8]/20 dark:text-sky-400">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-[#009270] dark:bg-[#009270]/20 dark:text-emerald-400">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <h3 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">

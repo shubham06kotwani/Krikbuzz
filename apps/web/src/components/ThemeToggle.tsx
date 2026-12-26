@@ -17,9 +17,11 @@ export function ThemeToggle() {
     setDark(nextDark);
     if (nextDark) {
       document.documentElement.classList.add("dark");
+      document.documentElement.style.colorScheme = "dark";
       localStorage.setItem(THEME_KEY, "dark");
     } else {
       document.documentElement.classList.remove("dark");
+      document.documentElement.style.colorScheme = "light";
       localStorage.setItem(THEME_KEY, "light");
     }
   }
@@ -29,13 +31,19 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      title={dark ? "Light mode" : "Dark mode"}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/15 px-2.5 text-xs font-semibold text-white transition hover:bg-white/25"
     >
       {dark ? (
-        <Sun className="h-4 w-4" aria-hidden="true" />
+        <>
+          <Sun className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
+          <span className="hidden sm:inline">Light</span>
+        </>
       ) : (
-        <Moon className="h-4 w-4" aria-hidden="true" />
+        <>
+          <Moon className="h-3.5 w-3.5 text-slate-200" aria-hidden="true" />
+          <span className="hidden sm:inline">Dark</span>
+        </>
       )}
     </button>
   );

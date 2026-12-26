@@ -1,6 +1,6 @@
 "use client";
-import { memo, useMemo, useState } from "react";
-import { ChevronDown, Sparkles } from "lucide-react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useMatchStore } from "@/store/matchStore";
 import type { BallDTO } from "@krikbuzz/shared";
 
@@ -12,18 +12,18 @@ function badgeStyle(ball: BallDTO): string {
     return "bg-rose-600 text-white";
   }
   if (ball.runs === 6) {
-    return "bg-orange-500 text-white";
+    return "bg-slate-600 text-white";
   }
   if (ball.runs === 4) {
-    return "bg-cyan-600 text-white";
+    return "bg-emerald-600 text-white";
   }
   if (!ball.isLegal) {
-    return "bg-amber-100 text-amber-800 ring-1 ring-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:ring-amber-400/50";
+    return "bg-slate-100 text-slate-700 ring-1 ring-slate-300 dark:bg-slate-500/20 dark:text-slate-300 dark:ring-slate-400/50";
   }
   if (ball.runs === 0) {
     return "bg-slate-200 text-slate-700 ring-1 ring-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:ring-white/10";
   }
-  return "bg-sky-100 text-sky-800 ring-1 ring-sky-300 dark:bg-sky-500/20 dark:text-sky-200 dark:ring-sky-400/40";
+  return "bg-emerald-100 text-sky-800 ring-1 ring-emerald-300 dark:bg-sky-500/20 dark:text-sky-200 dark:ring-emerald-400/40";
 }
 
 function badgeLabel(ball: BallDTO): string {
@@ -45,28 +45,28 @@ function outcomeTag(ball: BallDTO): { label: string; className: string } | null 
     return {
       label: "SIX",
       className:
-        "bg-orange-100 text-orange-700 ring-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-orange-500/30"
+        "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-600/15 dark:text-slate-300 dark:ring-slate-600/30"
     };
   }
   if (ball.runs === 4) {
     return {
       label: "FOUR",
       className:
-        "bg-cyan-100 text-cyan-800 ring-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-500/30"
+        "bg-emerald-100 text-emerald-800 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30"
     };
   }
   if (ball.extraType === "wide") {
     return {
       label: "WIDE",
       className:
-        "bg-amber-100 text-amber-800 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30"
+        "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:ring-slate-500/30"
     };
   }
   if (ball.extraType === "no_ball") {
     return {
       label: "NO BALL",
       className:
-        "bg-amber-100 text-amber-800 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30"
+        "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:ring-slate-500/30"
     };
   }
   return null;
@@ -76,6 +76,71 @@ export const BallFeed = memo(function BallFeed() {
   const balls = useMatchStore((state) => state.balls);
   const summary = useMatchStore((state) => state.summary);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+  const [radioMode, setRadioMode] = useState(false);
+  const lastSpokenSeqRef = useRef<number>(0);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const speakTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!radioMode || typeof window === "undefined" || !("speechSynthesis" in window)) {
+      return;
+    }
+    const latest = balls[0];
+    if (!latest || latest.seq <= lastSpokenSeqRef.current) {
+      return;
+    }
+    lastSpokenSeqRef.current = latest.seq;
+
+    let call = "";
+    if (latest.isWicket) {
+      call = `Wicket! ${latest.batter} is out, bowled by ${latest.bowler}!`;
+    } else if (latest.runs === 6) {
+      call = `Six! ${latest.batter} hits ${latest.bowler} for a maximum!`;
+    } else if (latest.runs === 4) {
+      call = `Four runs! ${latest.batter} drives ${latest.bowler} to the boundary!`;
+    } else if (latest.extraType === "wide") {
+      call = `Wide ball bowled by ${latest.bowler}.`;
+    } else if (latest.extraType === "no_ball") {
+      call = `No ball called against ${latest.bowler}.`;
+    } else if (latest.runs === 0) {
+      call = `Dot ball, no run taken by ${latest.batter}.`;
+    } else if (latest.runs === 1) {
+      call = `Single taken by ${latest.batter}.`;
+    } else {
+      call = `${latest.runs} runs taken by ${latest.batter}.`;
+    }
+
+    if (speakTimerRef.current) {
+      clearTimeout(speakTimerRef.current);
+      speakTimerRef.current = null;
+    }
+
+    const synth = window.speechSynthesis;
+    const runSpeak = () => {
+      const u = new SpeechSynthesisUtterance(call);
+      u.rate = 1.2;
+      utteranceRef.current = u;
+      synth.speak(u);
+    };
+
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      speakTimerRef.current = setTimeout(runSpeak, 50);
+    } else {
+      runSpeak();
+    }
+  }, [balls, radioMode]);
+
+  useEffect(() => {
+    return () => {
+      if (speakTimerRef.current) {
+        clearTimeout(speakTimerRef.current);
+      }
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   // Single-pass O(N) over totals map instead of nested filter() inside map()
   const overTotals = useMemo(() => {
@@ -94,9 +159,9 @@ export const BallFeed = memo(function BallFeed() {
 
   if (balls.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-white/10 dark:bg-[#101726]">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-[#1d4ed8] dark:bg-blue-500/15 dark:text-sky-400">
-          <span className="h-3 w-3 rounded-full bg-[#1d4ed8] dark:bg-sky-400" />
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-white/10 dark:bg-[#131a22]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-[#009270] dark:bg-emerald-500/15 dark:text-emerald-400">
+          <span className="h-3 w-3 rounded-full bg-[#009270] dark:bg-emerald-400" />
         </div>
         <p className="mt-3 text-sm font-bold text-slate-900 dark:text-white">
           Waiting for the next delivery
@@ -113,19 +178,51 @@ export const BallFeed = memo(function BallFeed() {
 
   return (
     <div className="space-y-3">
+      <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2 shadow-sm dark:border-white/10 dark:bg-[#131a22]">
+        <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+          Live Ball-by-Ball Commentary
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            const next = !radioMode;
+            if (next) {
+              // Sync to current seq so mid-match toggle starts cleanly on the next live ball
+              lastSpokenSeqRef.current = balls[0]?.seq ?? 0;
+            } else if (typeof window !== "undefined" && "speechSynthesis" in window) {
+              window.speechSynthesis.cancel();
+            }
+            setRadioMode(next);
+          }}
+          aria-pressed={radioMode}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition ${
+            radioMode
+              ? "bg-[#009270] text-white"
+              : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10"
+          }`}
+        >
+          {radioMode ? (
+            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+          )}
+          {radioMode ? "Radio Mode ON" : "Radio Mode"}
+        </button>
+      </div>
+
       {summary && summary.highlights.length > 0 ? (
         <section
           aria-label="Innings highlights"
-          className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-4 shadow-sm dark:border-blue-500/35 dark:from-blue-500/15 dark:to-[#101726]"
+          className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4 shadow-sm dark:border-emerald-500/35 dark:from-emerald-500/15 dark:to-[#131a22]"
         >
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#1e40af] dark:text-sky-300">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#007a5e] dark:text-emerald-300">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             Innings {summary.innings} Highlights
           </div>
           <ul className="mt-2.5 space-y-1.5 text-xs text-slate-700 dark:text-slate-200">
             {summary.highlights.map((line, i) => (
               <li key={i} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-600" />
                 <span>{line}</span>
               </li>
             ))}
@@ -145,8 +242,8 @@ export const BallFeed = memo(function BallFeed() {
           return (
             <li key={ball.seq} className="space-y-2.5">
               {isOverBreak && overStat ? (
-                <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2 text-xs dark:border-white/10 dark:bg-[#162036]">
-                  <span className="font-extrabold uppercase tracking-wider text-[#1e40af] dark:text-sky-300">
+                <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2 text-xs dark:border-white/10 dark:bg-[#1a232e]">
+                  <span className="font-extrabold uppercase tracking-wider text-[#007a5e] dark:text-emerald-300">
                     End of Over {ball.over + 1}
                   </span>
                   <span className="font-bold tabular-nums text-slate-800 dark:text-slate-200">
@@ -165,10 +262,10 @@ export const BallFeed = memo(function BallFeed() {
                   ball.isWicket
                     ? "border-rose-200 bg-rose-50/70 dark:border-rose-500/35 dark:bg-rose-950/20"
                     : ball.runs === 6
-                      ? "border-orange-200 bg-orange-50/75 dark:border-orange-500/35 dark:bg-orange-950/20"
+                      ? "border-slate-200 bg-slate-50/75 dark:border-slate-600/35 dark:bg-slate-950/20"
                       : ball.runs === 4
-                        ? "border-cyan-200 bg-cyan-50/70 dark:border-cyan-500/35 dark:bg-cyan-950/20"
-                        : "border-slate-200 bg-white dark:border-white/10 dark:bg-[#101726]"
+                        ? "border-emerald-200 bg-emerald-50/70 dark:border-emerald-500/35 dark:bg-emerald-950/20"
+                        : "border-slate-200 bg-white dark:border-white/10 dark:bg-[#131a22]"
                 }`}
               >
                 <div className="flex items-start gap-3">
@@ -224,7 +321,7 @@ export const BallFeed = memo(function BallFeed() {
         <button
           type="button"
           onClick={() => setVisibleCount((prev) => prev + LOAD_STEP)}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-700 shadow-sm hover:border-[#1d4ed8] hover:text-[#1d4ed8] dark:border-white/10 dark:bg-[#101726] dark:text-slate-300 dark:hover:border-sky-400 dark:hover:text-sky-300"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-bold text-slate-700 shadow-sm hover:border-[#009270] hover:text-[#009270] dark:border-white/10 dark:bg-[#131a22] dark:text-slate-300 dark:hover:border-emerald-400 dark:hover:text-emerald-300"
         >
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
           Show earlier balls ({balls.length - visibleCount} more)

@@ -111,7 +111,7 @@ One-click **Demo Fan** and **Demo Admin** buttons are also available on `/login`
 - [x] **Win Probability Bar:** Animated tug-of-war momentum bar below the main score.
 - [x] **Visual Match Analytics Tab:** Runs-per-over bar chart (with wicket dots), cumulative score progression SVG chart, ball breakdown bar, and phase run rates (Powerplay / Middle / Death).
 - [x] **Event Micro-Animations:** Subtle pulse/shake animations on 4s, 6s, wickets, and 50-run milestones.
-- [x] **Light & Dark Mode:** Original Midnight Cobalt, Electric Saffron, and Cyan sports-broadcast palette with a crisp light default and persistent dark mode toggle in the top bar.
+- [x] **Light & Dark Mode:** Crisp Cricbuzz-style emerald green (`#009270`) palette with a clean light default and persistent dark mode toggle in the top bar.
 
 ---
 

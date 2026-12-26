@@ -141,4 +141,4 @@ Key constraints:
 | Dual AI REST router | `@google/genai` + `fetch` to Groq OpenAI-compatible API | Zero extra SDK deps, avoids single-provider free-tier exhaustion | In-memory cooldown map (per API instance) |
 | SVG/CSS Analytics | Pure SVG worm + CSS Manhattan bars | Zero chart bundle bloat, instant light/dark theming, mobile-fast | Fewer interactive zoom/pan gestures than a heavy charting lib |
 | Scoreboard calculation | Derived from stored balls | Guaranteed consistency with sequence history and replay | More DB reads at very large scale (easy to cache later) |
-| Theme default | Light mode (Midnight Cobalt + Electric Saffron + Cyan) + persistent dark toggle | Original broadcast-style look (distinct from Cricbuzz green), crisp daytime readability | Requires dual Tailwind classes on every component |
+| Theme default | Light mode (Cricbuzz-style emerald `#009270`) + persistent dark toggle | Crisp daytime readability on phones and authentic cricket-app feel | Requires dual Tailwind classes on every component |

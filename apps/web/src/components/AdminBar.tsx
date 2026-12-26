@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { ShieldCheck, Zap } from "lucide-react";
+import { Flag, ShieldCheck, Zap } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 
 interface AdminBarProps {
@@ -16,7 +16,7 @@ const QUICK_BALLS: { outcome: Outcome; label: string; style: string }[] = [
     outcome: "0",
     label: "0",
     style:
-      "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:bg-[#070b14] dark:text-slate-200 dark:hover:bg-white/10"
+      "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-white/15 dark:bg-[#0b1015] dark:text-slate-200 dark:hover:bg-white/10"
   },
   {
     outcome: "1",
@@ -27,32 +27,29 @@ const QUICK_BALLS: { outcome: Outcome; label: string; style: string }[] = [
   {
     outcome: "4",
     label: "4",
-    style:
-      "border-cyan-400 bg-cyan-600 text-white hover:bg-cyan-500"
+    style: "border-emerald-400 bg-emerald-600 text-white hover:bg-emerald-500"
   },
   {
     outcome: "6",
     label: "6",
-    style:
-      "border-orange-400 bg-orange-500 text-white hover:bg-orange-400"
+    style: "border-slate-500 bg-slate-600 text-white hover:bg-slate-500"
   },
   {
     outcome: "wicket",
     label: "W",
-    style:
-      "border-rose-500 bg-rose-600 text-white hover:bg-rose-500"
+    style: "border-rose-500 bg-rose-600 text-white hover:bg-rose-500"
   },
   {
     outcome: "wide",
     label: "Wd",
     style:
-      "border-amber-300 bg-amber-100 text-amber-800 hover:bg-amber-200 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200"
+      "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-500/40 dark:bg-slate-500/15 dark:text-slate-200"
   },
   {
     outcome: "no_ball",
     label: "NB",
     style:
-      "border-amber-300 bg-amber-100 text-amber-800 hover:bg-amber-200 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200"
+      "border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-slate-500/40 dark:bg-slate-500/15 dark:text-slate-200"
   }
 ];
 
@@ -64,7 +61,7 @@ export function AdminBar({ matchId, token, role }: AdminBarProps) {
     return null;
   }
 
-  async function triggerBall(outcome?: Outcome) {
+  async function callSimulate(payload?: { outcome?: Outcome; action?: "next_innings" | "reset" }, label?: string) {
     setLoading(true);
     setStatus(null);
 
@@ -75,19 +72,19 @@ export function AdminBar({ matchId, token, role }: AdminBarProps) {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
-            ...(outcome ? { "Content-Type": "application/json" } : {})
+            ...(payload ? { "Content-Type": "application/json" } : {})
           },
-          ...(outcome ? { body: JSON.stringify({ outcome }) } : {})
+          ...(payload ? { body: JSON.stringify(payload) } : {})
         }
       );
 
       if (!response.ok) {
         const data = (await response.json()) as { error?: string };
-        setStatus(data.error ?? "Simulation failed.");
+        setStatus(data.error ?? "Action failed.");
         return;
       }
 
-      setStatus(outcome ? `Bowled: ${outcome.toUpperCase()}` : "Random ball bowled!");
+      setStatus(label ?? "Done!");
     } catch {
       setStatus("Network error.");
     } finally {
@@ -96,14 +93,14 @@ export function AdminBar({ matchId, token, role }: AdminBarProps) {
   }
 
   return (
-    <div className="rounded-xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-orange-50/50 to-white px-4 py-3 shadow-sm dark:border-amber-500/35 dark:from-amber-500/15 dark:via-orange-500/10 dark:to-[#101726]">
+    <div className="rounded-xl border border-slate-300/80 bg-gradient-to-r from-slate-50 via-slate-50/50 to-white px-4 py-3 shadow-sm dark:border-slate-500/35 dark:from-slate-500/15 dark:via-slate-500/10 dark:to-[#131a22]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-extrabold text-amber-800 dark:text-amber-300">
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300">
+        <div className="flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-300">
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-500/20 text-slate-700 dark:text-slate-300">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <span>Umpire Panel</span>
-          <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-950">
+          <span className="rounded bg-slate-600 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-white">
             ADMIN
           </span>
           {status ? (
@@ -113,15 +110,26 @@ export function AdminBar({ matchId, token, role }: AdminBarProps) {
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={() => void triggerBall()}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#1d4ed8] px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#2563eb] disabled:opacity-50"
-        >
-          <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-          {loading ? "Bowling..." : "Random Ball"}
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => void callSimulate(undefined, "Random ball bowled!")}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#009270] px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#00a881] disabled:opacity-50"
+          >
+            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+            {loading ? "Working..." : "Random Ball"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void callSimulate({ action: "next_innings" }, "Innings 2 chase started!")}
+            disabled={loading}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-white/15 dark:bg-[#0b1015] dark:text-slate-200"
+          >
+            <Flag className="h-3 w-3" aria-hidden="true" />
+            Start Chase
+          </button>
+        </div>
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -133,7 +141,7 @@ export function AdminBar({ matchId, token, role }: AdminBarProps) {
             key={item.outcome}
             type="button"
             disabled={loading}
-            onClick={() => void triggerBall(item.outcome)}
+            onClick={() => void callSimulate({ outcome: item.outcome }, `Bowled: ${item.outcome.toUpperCase()}`)}
             className={`min-w-[34px] rounded-lg border px-2 py-1 text-xs font-extrabold transition disabled:opacity-50 ${item.style}`}
           >
             {item.label}

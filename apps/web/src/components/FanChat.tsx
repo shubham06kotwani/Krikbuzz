@@ -80,11 +80,11 @@ export function FanChat({ matchId, token }: FanChatProps) {
   return (
     <section
       aria-label="Live fan chat"
-      className="flex h-[460px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#101726] dark:shadow-lg"
+      className="flex h-[460px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131a22] dark:shadow-lg"
     >
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10">
         <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-          <MessageSquare className="h-4 w-4 text-[#1d4ed8] dark:text-sky-400" aria-hidden="true" />
+          <MessageSquare className="h-4 w-4 text-[#009270] dark:text-emerald-400" aria-hidden="true" />
           Live Fan Chat
         </div>
         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200/80 dark:bg-white/5 dark:text-slate-400 dark:ring-white/10">
@@ -106,14 +106,14 @@ export function FanChat({ matchId, token }: FanChatProps) {
           messages.map((msg) => (
             <div
               key={msg.id}
-              className="flex items-start gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-[#070b14]/80 dark:shadow-none dark:ring-white/5"
+              className="flex items-start gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-sm ring-1 ring-slate-200/70 dark:bg-[#0b1015]/80 dark:shadow-none dark:ring-white/5"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1d4ed8]/15 text-[11px] font-bold text-[#1e40af] dark:bg-[#1d4ed8]/25 dark:text-sky-300">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#009270]/15 text-[11px] font-bold text-[#007a5e] dark:bg-[#009270]/25 dark:text-emerald-300">
                 {msg.userName.slice(0, 1).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-bold text-[#1e40af] dark:text-sky-300">
+                  <span className="truncate text-xs font-bold text-[#007a5e] dark:text-emerald-300">
                     {msg.userName}
                   </span>
                   <span className="shrink-0 text-[10px] tabular-nums text-slate-400 dark:text-slate-500">
@@ -141,7 +141,7 @@ export function FanChat({ matchId, token }: FanChatProps) {
       {token ? (
         <form
           onSubmit={handleSubmit}
-          className="flex gap-2 border-t border-slate-100 bg-white p-2.5 dark:border-white/10 dark:bg-[#0c1220]"
+          className="flex gap-2 border-t border-slate-100 bg-white p-2.5 dark:border-white/10 dark:bg-[#0f161e]"
         >
           <input
             type="text"
@@ -151,22 +151,22 @@ export function FanChat({ matchId, token }: FanChatProps) {
             maxLength={300}
             placeholder="React to the latest ball..."
             aria-label="Chat message"
-            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#070b14] dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-[#070b14]"
+            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#009270] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#0b1015] dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-[#0b1015]"
           />
           <button
             type="submit"
             disabled={sending || !text.trim()}
             aria-label="Send chat message"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#1d4ed8] text-white transition hover:bg-[#2563eb] disabled:opacity-40"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#009270] text-white transition hover:bg-[#00a881] disabled:opacity-40"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>
       ) : (
-        <div className="border-t border-slate-100 bg-slate-50 p-3 text-center dark:border-white/10 dark:bg-[#0c1220]">
+        <div className="border-t border-slate-100 bg-slate-50 p-3 text-center dark:border-white/10 dark:bg-[#0f161e]">
           <Link
             href="/login"
-            className="text-xs font-bold text-[#1e40af] hover:text-[#1d4ed8] dark:text-sky-400 dark:hover:text-sky-300"
+            className="text-xs font-bold text-[#007a5e] hover:text-[#009270] dark:text-emerald-400 dark:hover:text-emerald-300"
           >
             Log in to join the live chat →
           </Link>

@@ -11,6 +11,8 @@ export function useMatchSocket(matchId: string) {
   const addChat = useMatchStore((state) => state.addChat);
   const setLeaderboard = useMatchStore((state) => state.setLeaderboard);
   const setSummary = useMatchStore((state) => state.setSummary);
+  const setReactions = useMatchStore((state) => state.setReactions);
+  const spawnFloatingReaction = useMatchStore((state) => state.spawnFloatingReaction);
   const setStatus = useMatchStore((state) => state.setStatus);
 
   useEffect(() => {
@@ -49,6 +51,9 @@ export function useMatchSocket(matchId: string) {
           setLeaderboard(message.entries);
         } else if (message.type === "summary") {
           setSummary(message.innings, message.highlights);
+        } else if (message.type === "reaction") {
+          setReactions(message.counts);
+          spawnFloatingReaction(message.reaction);
         }
       };
 
@@ -80,6 +85,8 @@ export function useMatchSocket(matchId: string) {
     addChat,
     setLeaderboard,
     setSummary,
+    setReactions,
+    spawnFloatingReaction,
     setStatus
   ]);
 }

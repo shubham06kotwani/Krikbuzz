@@ -3,9 +3,16 @@ import type {
   BallDTO,
   ChatDTO,
   LeaderboardEntry,
+  ReactionType,
   ScoreboardDTO
 } from "@krikbuzz/shared";
 import { loadMatchSnapshot, saveMatchSnapshot } from "@/lib/offlineCache";
+
+export interface FloatingReaction {
+  id: number;
+  type: ReactionType;
+  offsetX: number;
+}
 
 interface MatchState {
   matchId: string;
@@ -14,6 +21,8 @@ interface MatchState {
   chat: ChatDTO[];
   leaderboard: LeaderboardEntry[];
   summary: { innings: number; highlights: string[] } | null;
+  reactions: Record<ReactionType, number>;
+  floatingReactions: FloatingReaction[];
   lastSeq: number;
   lastSyncedAt: number | null;
   status: "connecting" | "live" | "reconnecting" | "offline";
@@ -23,8 +32,12 @@ interface MatchState {
   addChat: (message: ChatDTO) => void;
   setLeaderboard: (entries: LeaderboardEntry[]) => void;
   setSummary: (innings: number, highlights: string[]) => void;
+  setReactions: (counts: Record<ReactionType, number>) => void;
+  spawnFloatingReaction: (type: ReactionType) => void;
   setStatus: (status: MatchState["status"]) => void;
 }
+
+let nextFloatingId = 1;
 
 let cacheWriteTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -55,6 +68,8 @@ export const useMatchStore = create<MatchState>((set, get) => ({
   chat: [],
   leaderboard: [],
   summary: null,
+  reactions: { fire: 0, clap: 0, shock: 0, six: 0 },
+  floatingReactions: [],
   lastSeq: 0,
   lastSyncedAt: null,
   status: "connecting",
@@ -129,6 +144,21 @@ export const useMatchStore = create<MatchState>((set, get) => ({
   setLeaderboard: (entries) => set({ leaderboard: entries }),
 
   setSummary: (innings, highlights) => set({ summary: { innings, highlights } }),
+
+  setReactions: (counts) => set({ reactions: counts }),
+
+  spawnFloatingReaction: (type) => {
+    const id = nextFloatingId++;
+    const offsetX = Math.floor(Math.random() * 64) + 12;
+    set((state) => ({
+      floatingReactions: [...state.floatingReactions.slice(-11), { id, type, offsetX }]
+    }));
+    setTimeout(() => {
+      set((state) => ({
+        floatingReactions: state.floatingReactions.filter((item) => item.id !== id)
+      }));
+    }, 1550);
+  },
 
   setStatus: (status) =>
     set((state) => (state.status === status ? state : { status }))

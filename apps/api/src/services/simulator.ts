@@ -131,7 +131,7 @@ export function startDemoSimulator(matchId = "demo", intervalMs = 3000) {
       }
 
       const result = await recordBall(matchId, generateRandomBall());
-      if (result.inningsEnded) {
+      if (result.matchEnded) {
         await new Promise((resolve) => setTimeout(resolve, 6000));
         await resetDemoMatch(matchId);
       }

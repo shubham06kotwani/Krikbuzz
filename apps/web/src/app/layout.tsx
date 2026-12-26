@@ -16,8 +16,10 @@ const themeInitScript = `
     var saved = localStorage.getItem('krikbuzz:theme');
     if (saved === 'dark') {
       document.documentElement.classList.add('dark');
+      document.documentElement.style.colorScheme = 'dark';
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.style.colorScheme = 'light';
     }
   } catch (e) {}
 })();
@@ -29,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-[#f4f6fb] text-slate-900 antialiased selection:bg-orange-500/20 selection:text-orange-700 dark:bg-[#070b14] dark:text-slate-100 dark:selection:bg-orange-500/35 dark:selection:text-white">
+      <body className="min-h-screen bg-[#f2f5f7] text-slate-900 antialiased selection:bg-[#009270]/25 selection:text-[#00694f] dark:bg-[#0b1015] dark:text-slate-100 dark:selection:bg-[#009270]/40 dark:selection:text-white">
         <RegisterSW />
         {children}
       </body>

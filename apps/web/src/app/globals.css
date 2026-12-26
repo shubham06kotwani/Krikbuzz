@@ -31,30 +31,30 @@
 /* Event micro-animations for live cricket moments */
 @keyframes pulse-four {
   0% {
-    box-shadow: 0 0 0 0 rgba(8, 145, 178, 0.55);
+    box-shadow: 0 0 0 0 rgba(0, 146, 112, 0.55);
     transform: scale(1);
   }
   40% {
-    box-shadow: 0 0 0 12px rgba(8, 145, 178, 0);
+    box-shadow: 0 0 0 12px rgba(0, 146, 112, 0);
     transform: scale(1.01);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(8, 145, 178, 0);
+    box-shadow: 0 0 0 0 rgba(0, 146, 112, 0);
     transform: scale(1);
   }
 }
 
 @keyframes pulse-six {
   0% {
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.6);
+    box-shadow: 0 0 0 0 rgba(124, 58, 237, 0.6);
     transform: scale(1);
   }
   35% {
-    box-shadow: 0 0 0 14px rgba(249, 115, 22, 0);
+    box-shadow: 0 0 0 14px rgba(124, 58, 237, 0);
     transform: scale(1.015);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0);
+    box-shadow: 0 0 0 0 rgba(124, 58, 237, 0);
     transform: scale(1);
   }
 }
@@ -99,10 +99,28 @@
 @keyframes glow-milestone {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.55);
+    box-shadow: 0 0 0 0 rgba(100, 116, 139, 0.45);
   }
   50% {
-    box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.4);
+    box-shadow: 0 0 18px 2px rgba(0, 146, 112, 0.35);
+  }
+}
+
+@keyframes float-up-emoji {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    transform: translateY(-20px) scale(1.2);
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-160px) scale(0.95);
+    opacity: 0;
   }
 }
 
@@ -124,4 +142,8 @@
 
 .anim-milestone {
   animation: glow-milestone 1.4s ease-in-out 2;
+}
+
+.anim-float-emoji {
+  animation: float-up-emoji 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

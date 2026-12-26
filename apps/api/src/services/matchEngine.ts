@@ -9,6 +9,7 @@ import {
   type ScoreboardDTO
 } from "@krikbuzz/shared";
 import { prisma } from "../plugins/prisma.js";
+import { redis } from "../plugins/redis.js";
 import { matchHub } from "../ws/hub.js";
 import { generateBallCommentary, generateInningsSummary } from "./commentary.js";
 
@@ -43,6 +44,16 @@ export async function computeScoreboard(matchId: string): Promise<ScoreboardDTO>
     }
   }
 
+  let target: number | null = null;
+  if (match.innings === 2) {
+    const inn1Balls = await prisma.ball.findMany({
+      where: { matchId, innings: 1 },
+      select: { runs: true, extras: true }
+    });
+    const inn1Runs = inn1Balls.reduce((sum, b) => sum + b.runs + b.extras, 0);
+    target = inn1Runs + 1;
+  }
+
   return {
     innings: match.innings,
     runs,
@@ -50,7 +61,8 @@ export async function computeScoreboard(matchId: string): Promise<ScoreboardDTO>
     legalBalls,
     overs: formatOvers(legalBalls),
     runRate: calcRunRate(runs, legalBalls),
-    lastSeq: match.lastSeq
+    lastSeq: match.lastSeq,
+    target
   };
 }
 
@@ -186,11 +198,40 @@ export async function recordBall(matchId: string, input: BallInput) {
 
   void generateBallCommentary(matchId, txResult.created.id, ballDTO, scoreboard);
 
-  if (txResult.inningsEnded) {
+  const inningsEnded =
+    txResult.inningsEnded ||
+    (scoreboard.target !== null &&
+      scoreboard.target !== undefined &&
+      scoreboard.runs >= scoreboard.target);
+
+  let matchEnded = false;
+
+  if (inningsEnded) {
     void generateInningsSummary(matchId, txResult.match.innings);
+    if (txResult.match.innings === 1) {
+      await prisma.match.update({
+        where: { id: matchId },
+        data: { innings: 2 }
+      });
+    } else {
+      matchEnded = true;
+    }
   }
 
-  return { ball: ballDTO, scoreboard, inningsEnded: txResult.inningsEnded };
+  return { ball: ballDTO, scoreboard, inningsEnded, matchEnded };
+}
+
+export async function startSecondInnings(matchId: string) {
+  const match = await prisma.match.findUniqueOrThrow({ where: { id: matchId } });
+  if (match.innings === 1) {
+    await prisma.match.update({
+      where: { id: matchId },
+      data: { innings: 2 }
+    });
+    void generateInningsSummary(matchId, 1);
+  }
+  const scoreboard = await computeScoreboard(matchId);
+  return { scoreboard };
 }
 
 export async function resetDemoMatch(matchId: string) {
@@ -202,4 +243,5 @@ export async function resetDemoMatch(matchId: string) {
       data: { innings: 1, lastSeq: 0, status: "live" }
     })
   ]);
+  await redis.del(`reactions:${matchId}`).catch(() => {});
 }

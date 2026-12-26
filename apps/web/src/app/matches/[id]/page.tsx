@@ -13,7 +13,7 @@ import {
   Target,
   User
 } from "lucide-react";
-import type { ChatDTO, LeaderboardEntry } from "@krikbuzz/shared";
+import type { ChatDTO, LeaderboardEntry, ReactionType } from "@krikbuzz/shared";
 import { useMatchStore } from "@/store/matchStore";
 import { useMatchSocket } from "@/hooks/useMatchSocket";
 import { useNetworkMode } from "@/hooks/useNetworkMode";
@@ -109,7 +109,7 @@ function MiniScorecard() {
 
   if (stats.batters.length === 0) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#101726] dark:text-slate-400">
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 shadow-sm dark:border-white/10 dark:bg-[#131a22] dark:text-slate-400">
         Scorecard updates automatically once the first ball is bowled.
       </div>
     );
@@ -117,8 +117,8 @@ function MiniScorecard() {
 
   return (
     <div className="space-y-4">
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#101726]">
-        <div className="border-b border-slate-100 bg-blue-50/70 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#1e40af] dark:border-white/10 dark:bg-white/[0.02] dark:text-sky-300">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131a22]">
+        <div className="border-b border-slate-100 bg-emerald-50/70 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#007a5e] dark:border-white/10 dark:bg-white/[0.02] dark:text-emerald-300">
           Batting
         </div>
         <div className="overflow-x-auto">
@@ -144,7 +144,7 @@ function MiniScorecard() {
                     <td className="px-4 py-2.5 font-bold text-slate-900 dark:text-white">
                       {bat.name}
                       {!bat.out ? (
-                        <span className="ml-1 text-[#1d4ed8] dark:text-sky-400">*</span>
+                        <span className="ml-1 text-[#009270] dark:text-emerald-400">*</span>
                       ) : null}
                     </td>
                     <td className="px-2 py-2.5 text-right font-extrabold tabular-nums text-slate-900 dark:text-white">
@@ -170,7 +170,7 @@ function MiniScorecard() {
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#101726]">
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131a22]">
         <div className="border-b border-slate-100 bg-indigo-50/70 px-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:border-white/10 dark:bg-white/[0.02] dark:text-indigo-300">
           Bowling
         </div>
@@ -240,6 +240,7 @@ export default function MatchPage() {
   const hydrateFromCache = useMatchStore((state) => state.hydrateFromCache);
   const setLeaderboard = useMatchStore((state) => state.setLeaderboard);
   const addChat = useMatchStore((state) => state.addChat);
+  const setReactions = useMatchStore((state) => state.setReactions);
   const { isOnline, lowDataMode, autoSlowNetwork, toggleLowDataMode } =
     useNetworkMode();
 
@@ -310,8 +311,19 @@ export default function MatchPage() {
       })
       .catch(() => {});
 
+    fetch(`${API_BASE}/api/matches/${encodeURIComponent(id)}/reactions`, {
+      signal: controller.signal
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { counts?: Record<ReactionType, number> } | null) => {
+        if (data?.counts) {
+          setReactions(data.counts);
+        }
+      })
+      .catch(() => {});
+
     return () => controller.abort();
-  }, [id, setLeaderboard, addChat]);
+  }, [id, setLeaderboard, addChat, setReactions]);
 
   useMatchSocket(id);
 
@@ -324,16 +336,16 @@ export default function MatchPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f4f6fb] text-slate-900 dark:bg-[#070b14] dark:text-slate-100">
+    <div className="min-h-screen bg-[#f2f5f7] text-slate-900 dark:bg-[#0b1015] dark:text-slate-100">
       {/* Sticky midnight cobalt top navigation */}
-      <header className="sticky top-0 z-30 h-[56px] bg-gradient-to-r from-[#0f172a] via-[#172554] to-[#1e3a8a] shadow-md shadow-blue-950/20">
+      <header className="sticky top-0 z-30 h-[56px] bg-[#009270] shadow-md shadow-emerald-950/20">
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-amber-400 text-sm font-black text-slate-950 shadow-md shadow-orange-500/30">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-black text-[#009270] shadow-sm">
               K
             </span>
             <span className="text-lg font-extrabold tracking-tight text-white">
-              krikbuzz<span className="font-semibold text-orange-400">.live</span>
+              krikbuzz<span className="font-normal text-emerald-100">.live</span>
             </span>
           </Link>
 
@@ -354,8 +366,8 @@ export default function MatchPage() {
                   <span
                     className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
                       role === "admin"
-                        ? "bg-amber-400 text-slate-950"
-                        : "bg-sky-400/30 text-sky-100"
+                        ? "bg-slate-400 text-slate-950"
+                        : "bg-emerald-400/30 text-emerald-100"
                     }`}
                   >
                     {role === "admin" ? "UMPIRE" : "FAN"}
@@ -373,7 +385,7 @@ export default function MatchPage() {
             ) : (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#1d4ed8] shadow-sm transition hover:bg-blue-50"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#009270] shadow-sm transition hover:bg-emerald-50"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 Log In
@@ -395,6 +407,7 @@ export default function MatchPage() {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
             <Scoreboard
+              matchId={id}
               title={matchMeta.title}
               teamA={matchMeta.teamA}
               teamB={matchMeta.teamB}
@@ -418,7 +431,7 @@ export default function MatchPage() {
                     aria-current={isSelected ? "page" : undefined}
                     className={`inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-xs font-bold transition ${
                       isSelected
-                        ? "border-orange-500 text-orange-600 dark:border-orange-400 dark:text-orange-400"
+                        ? "border-[#009270] text-[#007a5e] dark:border-emerald-400 dark:text-emerald-400"
                         : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
                     }`}
                   >
@@ -441,7 +454,7 @@ export default function MatchPage() {
               ) : null}
               {activeTab === "chat" ? (
                 lowDataMode ? (
-                  <p className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p className="rounded-2xl border border-slate-300 bg-slate-50 p-4 text-xs font-medium text-slate-700 dark:border-slate-500/30 dark:bg-slate-500/10 dark:text-slate-200">
                     Fan chat is paused in 2G Low-Data Mode to keep live score updates fast.
                   </p>
                 ) : (

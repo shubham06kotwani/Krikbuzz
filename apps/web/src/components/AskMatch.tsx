@@ -88,11 +88,11 @@ export function AskMatch({ matchId }: AskMatchProps) {
   return (
     <section
       aria-label="Ask the match AI"
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#101726] dark:shadow-lg"
+      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#131a22] dark:shadow-lg"
     >
-      <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-[#1d4ed8]/10 to-transparent px-4 py-3 dark:border-white/10 dark:from-[#1d4ed8]/20">
+      <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-[#009270]/10 to-transparent px-4 py-3 dark:border-white/10 dark:from-[#009270]/20">
         <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-          <Sparkles className="h-4 w-4 text-[#1d4ed8] dark:text-sky-400" aria-hidden="true" />
+          <Sparkles className="h-4 w-4 text-[#009270] dark:text-emerald-400" aria-hidden="true" />
           Ask the Match AI
         </div>
       </div>
@@ -112,7 +112,7 @@ export function AskMatch({ matchId }: AskMatchProps) {
                 setQuestion(prompt);
                 void askQuestion(prompt);
               }}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#1d4ed8] hover:bg-blue-50 hover:text-[#1e40af] disabled:opacity-50 dark:border-white/10 dark:bg-[#070b14] dark:text-slate-300 dark:hover:border-[#1d4ed8] dark:hover:text-sky-300"
+              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-[#009270] hover:bg-emerald-50 hover:text-[#007a5e] disabled:opacity-50 dark:border-white/10 dark:bg-[#0b1015] dark:text-slate-300 dark:hover:border-[#009270] dark:hover:text-emerald-300"
             >
               {prompt}
             </button>
@@ -126,7 +126,7 @@ export function AskMatch({ matchId }: AskMatchProps) {
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask a match question..."
             aria-label="Ask a question about this match"
-            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1d4ed8] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#070b14] dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-[#070b14]"
+            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#009270] focus:bg-white focus:outline-none dark:border-white/10 dark:bg-[#0b1015] dark:text-white dark:placeholder:text-slate-500 dark:focus:bg-[#0b1015]"
           />
           <button
             type="button"
@@ -136,7 +136,7 @@ export function AskMatch({ matchId }: AskMatchProps) {
             className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
               listening
                 ? "animate-pulse border-rose-500 bg-rose-50 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300"
-                : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-[#070b14] dark:text-slate-300 dark:hover:border-white/25 dark:hover:text-white"
+                : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-white/10 dark:bg-[#0b1015] dark:text-slate-300 dark:hover:border-white/25 dark:hover:text-white"
             }`}
           >
             {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -144,14 +144,14 @@ export function AskMatch({ matchId }: AskMatchProps) {
           <button
             type="submit"
             disabled={loading || !question.trim()}
-            className="rounded-xl bg-[#1d4ed8] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2563eb] disabled:opacity-50"
+            className="rounded-xl bg-[#009270] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#00a881] disabled:opacity-50"
           >
             {loading ? "..." : "Ask"}
           </button>
         </form>
 
         {loading ? (
-          <div className="mt-3.5 space-y-2 rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200/70 dark:bg-[#070b14] dark:ring-white/5">
+          <div className="mt-3.5 space-y-2 rounded-xl bg-slate-50 p-3.5 ring-1 ring-slate-200/70 dark:bg-[#0b1015] dark:ring-white/5">
             <div className="h-3 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
             <div className="h-3 w-1/2 animate-pulse rounded bg-slate-200 dark:bg-white/10" />
           </div>
@@ -160,10 +160,10 @@ export function AskMatch({ matchId }: AskMatchProps) {
         {answer ? (
           <div
             role="status"
-            className="anim-pop mt-3.5 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 dark:border-[#1d4ed8]/35 dark:bg-[#1d4ed8]/10"
+            className="anim-pop mt-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 dark:border-[#009270]/35 dark:bg-[#009270]/10"
           >
             {lastAsked ? (
-              <p className="text-[11px] font-bold text-[#1e40af] dark:text-sky-300">
+              <p className="text-[11px] font-bold text-[#007a5e] dark:text-emerald-300">
                 “{lastAsked}”
               </p>
             ) : null}
