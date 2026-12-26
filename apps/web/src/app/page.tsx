@@ -35,7 +35,7 @@ function getInitials(name: string): string {
 const FEATURES = [
   {
     icon: Sparkles,
-    title: "Cricbuzz-Style AI Commentary",
+    title: "Live AI Commentary",
     desc: "Grounded ball-by-ball English lines powered by Gemini & Groq"
   },
   {
@@ -147,20 +147,13 @@ export default function HomePage() {
               score progression analytics, over predictions, and reconnect
               replay that never misses a ball.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6">
               <Link
                 href="/matches/demo"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-[#007a5e] shadow-lg shadow-black/15 transition hover:bg-emerald-50 dark:bg-[#009270] dark:text-white dark:hover:bg-[#00a881]"
               >
-                Watch Live Match
+                Watch Live &amp; Predict
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-white/20"
-              >
-                <Trophy className="h-4 w-4 text-slate-300" aria-hidden="true" />
-                Join Predictions
               </Link>
             </div>
           </div>

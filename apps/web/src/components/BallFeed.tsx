@@ -72,6 +72,29 @@ function outcomeTag(ball: BallDTO): { label: string; className: string } | null 
   return null;
 }
 
+function pickBestVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  const enVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("en"));
+  if (enVoices.length === 0) {
+    return null;
+  }
+
+  const scoreVoice = (v: SpeechSynthesisVoice): number => {
+    const name = v.name.toLowerCase();
+    const lang = v.lang.toLowerCase();
+    let score = 0;
+    if (name.includes("natural") || name.includes("online") || name.includes("neural")) score += 50;
+    if (name.includes("google")) score += 35;
+    if (name.includes("samantha") || name.includes("daniel") || name.includes("rishi") || name.includes("neerja") || name.includes("prabhat")) score += 20;
+    if (lang === "en-in") score += 15;
+    else if (lang === "en-gb") score += 10;
+    else if (lang === "en-us") score += 5;
+    if (name.includes("david") || name.includes("zira") || name.includes("mark")) score -= 20;
+    return score;
+  };
+
+  return enVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] ?? null;
+}
+
 export const BallFeed = memo(function BallFeed() {
   const balls = useMatchStore((state) => state.balls);
   const summary = useMatchStore((state) => state.summary);
@@ -80,6 +103,25 @@ export const BallFeed = memo(function BallFeed() {
   const lastSpokenSeqRef = useRef<number>(0);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const speakTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const bestVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      return;
+    }
+    const synth = window.speechSynthesis;
+    const loadVoices = () => {
+      const voices = synth.getVoices();
+      if (voices.length > 0) {
+        bestVoiceRef.current = pickBestVoice(voices);
+      }
+    };
+    loadVoices();
+    synth.addEventListener?.("voiceschanged", loadVoices);
+    return () => {
+      synth.removeEventListener?.("voiceschanged", loadVoices);
+    };
+  }, []);
 
   useEffect(() => {
     if (!radioMode || typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -90,6 +132,14 @@ export const BallFeed = memo(function BallFeed() {
       return;
     }
     lastSpokenSeqRef.current = latest.seq;
+
+    const synth = window.speechSynthesis;
+    const isHighlight = latest.isWicket || latest.runs === 4 || latest.runs === 6;
+
+    // Skip low-priority dot balls if the previous sentence is still finishing to prevent lag/cutoff
+    if (!isHighlight && latest.runs === 0 && !latest.extraType && (synth.speaking || synth.pending)) {
+      return;
+    }
 
     let call = "";
     if (latest.isWicket) {
@@ -115,17 +165,21 @@ export const BallFeed = memo(function BallFeed() {
       speakTimerRef.current = null;
     }
 
-    const synth = window.speechSynthesis;
     const runSpeak = () => {
       const u = new SpeechSynthesisUtterance(call);
-      u.rate = 1.2;
+      if (bestVoiceRef.current) {
+        u.voice = bestVoiceRef.current;
+        u.lang = bestVoiceRef.current.lang;
+      }
+      u.rate = 1.12;
+      u.pitch = isHighlight ? 1.06 : 1.0;
       utteranceRef.current = u;
       synth.speak(u);
     };
 
-    if (synth.speaking || synth.pending) {
+    if (isHighlight && (synth.speaking || synth.pending)) {
       synth.cancel();
-      speakTimerRef.current = setTimeout(runSpeak, 50);
+      speakTimerRef.current = setTimeout(runSpeak, 40);
     } else {
       runSpeak();
     }

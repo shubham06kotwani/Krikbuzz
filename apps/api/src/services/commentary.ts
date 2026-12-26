@@ -69,7 +69,7 @@ export async function generateBallCommentary(
                   : `Start with '${ball.runs} run${ball.runs === 1 ? "" : "s"}.'`;
 
       const result = await generateAiText({
-        prompt: `Write ONE authentic Cricbuzz-style English live ball-by-ball commentary line (max 24 words).
+        prompt: `Write ONE authentic broadcast-style English live ball-by-ball commentary line (max 24 words).
 ${outcomeHint}
 Then mention "${ball.bowler} to ${ball.batter}" and react naturally to the outcome using ONLY the JSON data below.
 STRICT RULES:
@@ -141,7 +141,7 @@ export async function generateInningsSummary(matchId: string, innings: number) {
     };
 
     const result = await generateAiText({
-      prompt: `Summarize this cricket innings in exactly 3 short, crisp Cricbuzz-style English highlights using only this JSON data. Do not invent venues, records, or extra names: ${JSON.stringify(summaryData)}`,
+      prompt: `Summarize this cricket innings in exactly 3 short, crisp broadcast-style English highlights using only this JSON data. Do not invent venues, records, or extra names: ${JSON.stringify(summaryData)}`,
       temperature: 0.2
     });
 
