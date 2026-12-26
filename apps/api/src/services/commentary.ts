@@ -38,7 +38,8 @@ export async function generateBallCommentary(
 ) {
   let text = "";
 
-  if (isAiEnabled()) {
+  // Reserve free-tier AI quota for the primary demo match, Ask AI, and Chat moderation
+  if (isAiEnabled() && matchId === "demo") {
     try {
       const payload = {
         over: `${ball.over}.${ball.ballInOver}`,
