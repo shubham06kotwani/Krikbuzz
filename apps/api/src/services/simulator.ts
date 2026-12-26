@@ -117,23 +117,34 @@ export function generateRandomBall(): BallInput {
 
 export function startDemoSimulator(matchId = "demo", intervalMs = 3000) {
   let busy = false;
+  let tick = 0;
 
   const timer = setInterval(async () => {
     if (busy) {
       return;
     }
     busy = true;
+    tick += 1;
 
     try {
-      const exists = await prisma.match.findUnique({ where: { id: matchId } });
-      if (!exists) {
-        return;
-      }
+      const liveMatches = await prisma.match.findMany({
+        where: { status: "live" },
+        select: { id: true }
+      });
 
-      const result = await recordBall(matchId, generateRandomBall());
-      if (result.matchEnded) {
-        await new Promise((resolve) => setTimeout(resolve, 6000));
-        await resetDemoMatch(matchId);
+      // Always tick the primary demo match every interval; tick secondary matches every 2nd tick
+      const targets = liveMatches.filter(
+        (m) => m.id === matchId || tick % 2 === 0
+      );
+
+      for (const target of targets) {
+        const result = await recordBall(target.id, generateRandomBall());
+        if (result.matchEnded) {
+          if (target.id === matchId) {
+            await new Promise((resolve) => setTimeout(resolve, 4000));
+          }
+          await resetDemoMatch(target.id);
+        }
       }
     } catch (error) {
       console.error("Simulator tick failed:", error);

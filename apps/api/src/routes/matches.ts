@@ -17,7 +17,15 @@ export async function matchRoutes(app: FastifyInstance) {
         lastSeq: true
       }
     });
-    return { matches };
+
+    const enriched = await Promise.all(
+      matches.map(async (match) => ({
+        ...match,
+        scoreboard: await computeScoreboard(match.id)
+      }))
+    );
+
+    return { matches: enriched };
   });
 
   app.get<{ Params: { id: string } }>("/api/matches/:id", async (request, reply) => {

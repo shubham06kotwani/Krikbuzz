@@ -97,6 +97,7 @@ function pickBestVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | n
 
 export const BallFeed = memo(function BallFeed() {
   const balls = useMatchStore((state) => state.balls);
+  const scoreboard = useMatchStore((state) => state.scoreboard);
   const summary = useMatchStore((state) => state.summary);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
   const [radioMode, setRadioMode] = useState(false);
@@ -123,6 +124,21 @@ export const BallFeed = memo(function BallFeed() {
     };
   }, []);
 
+  // Single-pass O(N) over totals map instead of nested filter() inside map()
+  const overTotals = useMemo(() => {
+    const totals = new Map<string, { runs: number; wickets: number }>();
+    for (const ball of balls) {
+      const key = `${ball.innings}:${ball.over}`;
+      const existing = totals.get(key) ?? { runs: 0, wickets: 0 };
+      existing.runs += ball.runs + ball.extras;
+      if (ball.isWicket) {
+        existing.wickets += 1;
+      }
+      totals.set(key, existing);
+    }
+    return totals;
+  }, [balls]);
+
   useEffect(() => {
     if (!radioMode || typeof window === "undefined" || !("speechSynthesis" in window)) {
       return;
@@ -134,7 +150,8 @@ export const BallFeed = memo(function BallFeed() {
     lastSpokenSeqRef.current = latest.seq;
 
     const synth = window.speechSynthesis;
-    const isHighlight = latest.isWicket || latest.runs === 4 || latest.runs === 6;
+    const isOverComplete = latest.isLegal && latest.ballInOver === 6;
+    const isHighlight = latest.isWicket || latest.runs === 4 || latest.runs === 6 || isOverComplete;
 
     // Skip low-priority dot balls if the previous sentence is still finishing to prevent lag/cutoff
     if (!isHighlight && latest.runs === 0 && !latest.extraType && (synth.speaking || synth.pending)) {
@@ -160,6 +177,15 @@ export const BallFeed = memo(function BallFeed() {
       call = `${latest.runs} runs taken by ${latest.batter}.`;
     }
 
+    if (isOverComplete) {
+      const overStat = overTotals.get(`${latest.innings}:${latest.over}`);
+      const overRuns = overStat?.runs ?? latest.runs + latest.extras;
+      const scorePart = scoreboard
+        ? ` Total score is ${scoreboard.runs} for ${scoreboard.wickets}.`
+        : "";
+      call += ` End of over ${latest.over + 1}, ${overRuns} run${overRuns === 1 ? "" : "s"} from the over.${scorePart}`;
+    }
+
     if (speakTimerRef.current) {
       clearTimeout(speakTimerRef.current);
       speakTimerRef.current = null;
@@ -183,7 +209,7 @@ export const BallFeed = memo(function BallFeed() {
     } else {
       runSpeak();
     }
-  }, [balls, radioMode]);
+  }, [balls, radioMode, overTotals, scoreboard]);
 
   useEffect(() => {
     return () => {
@@ -195,21 +221,6 @@ export const BallFeed = memo(function BallFeed() {
       }
     };
   }, []);
-
-  // Single-pass O(N) over totals map instead of nested filter() inside map()
-  const overTotals = useMemo(() => {
-    const totals = new Map<string, { runs: number; wickets: number }>();
-    for (const ball of balls) {
-      const key = `${ball.innings}:${ball.over}`;
-      const existing = totals.get(key) ?? { runs: 0, wickets: 0 };
-      existing.runs += ball.runs + ball.extras;
-      if (ball.isWicket) {
-        existing.wickets += 1;
-      }
-      totals.set(key, existing);
-    }
-    return totals;
-  }, [balls]);
 
   if (balls.length === 0) {
     return (

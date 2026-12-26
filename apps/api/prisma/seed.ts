@@ -4,6 +4,27 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
+const MATCHES = [
+  {
+    id: "demo",
+    title: "Mumbai Mavericks vs Bengaluru Strikers",
+    teamA: "Mumbai Mavericks",
+    teamB: "Bengaluru Strikers"
+  },
+  {
+    id: "che-kol",
+    title: "Chennai Kings vs Kolkata Knights",
+    teamA: "Chennai Kings",
+    teamB: "Kolkata Knights"
+  },
+  {
+    id: "del-hyd",
+    title: "Delhi Capitals vs Hyderabad Sunrisers",
+    teamA: "Delhi Capitals",
+    teamB: "Hyderabad Sunrisers"
+  }
+];
+
 async function main() {
   const adminPasswordHash = await bcrypt.hash("admin1234", 10);
   const fanPasswordHash = await bcrypt.hash("fan1234", 10);
@@ -30,19 +51,21 @@ async function main() {
     }
   });
 
-  await prisma.match.upsert({
-    where: { id: "demo" },
-    update: {},
-    create: {
-      id: "demo",
-      title: "Mumbai Mavericks vs Bengaluru Strikers",
-      teamA: "Mumbai Mavericks",
-      teamB: "Bengaluru Strikers",
-      status: "live",
-      innings: 1,
-      lastSeq: 0
-    }
-  });
+  for (const match of MATCHES) {
+    await prisma.match.upsert({
+      where: { id: match.id },
+      update: {},
+      create: {
+        id: match.id,
+        title: match.title,
+        teamA: match.teamA,
+        teamB: match.teamB,
+        status: "live",
+        innings: 1,
+        lastSeq: 0
+      }
+    });
+  }
 }
 
 main()

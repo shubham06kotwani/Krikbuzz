@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import type { ScoreboardDTO } from "@krikbuzz/shared";
 import {
   BarChart3,
   ChevronRight,
@@ -22,6 +23,7 @@ interface MatchSummary {
   teamB: string;
   status: string;
   innings: number;
+  scoreboard?: ScoreboardDTO;
 }
 
 function getInitials(name: string): string {
@@ -71,30 +73,37 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let active = true;
 
-    fetch(`${API_BASE}/api/matches`, { signal: controller.signal })
-      .then(async (res) => {
+    const loadMatches = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/matches`, { cache: "no-store" });
         if (!res.ok) {
           throw new Error("Could not load matches.");
         }
-        return (await res.json()) as { matches?: MatchSummary[] };
-      })
-      .then((data) => {
-        setMatches(data.matches ?? []);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === "AbortError") {
-          return;
+        const data = (await res.json()) as { matches?: MatchSummary[] };
+        if (active) {
+          setMatches(data.matches ?? []);
+          setError(null);
         }
-        setError("Live API is unreachable right now. You can still open the demo match.");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+      } catch {
+        if (active) {
+          setError("Live API is unreachable right now. You can still open the demo match.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
 
-    return () => controller.abort();
+    void loadMatches();
+    const timer = setInterval(() => void loadMatches(), 4000);
+
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
   }, []);
 
   return (
@@ -139,7 +148,7 @@ export default function HomePage() {
             </span>
             <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Every Ball. Every Stat.{" "}
-              <span className="text-slate-300 dark:text-emerald-300">Sub-Second Live.</span>
+              <span className="text-slate-200 dark:text-emerald-300">Sub-Second Live.</span>
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-emerald-50/90 dark:text-slate-300">
               Follow cricket the way fans love — sticky score ticker, live
@@ -159,67 +168,100 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Matches grid */}
+        {/* Live Matches Grid */}
         <section className="mt-8" aria-label="Live matches">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Featured Matches
+              Live Matches ({matches.length || 1})
             </h2>
-            <span className="text-xs font-medium text-slate-500">Auto-updating feed</span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#007a5e] dark:text-emerald-400">
+              <span className="h-2 w-2 rounded-full bg-rose-500" />
+              Auto-refreshing live
+            </span>
           </div>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {loading ? (
-              <div className="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#131a22]" />
+              <>
+                <div className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#131a22]" />
+                <div className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#131a22]" />
+                <div className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-white/10 dark:bg-[#131a22]" />
+              </>
             ) : matches.length > 0 ? (
-              matches.map((match) => (
-                <Link
-                  key={match.id}
-                  href={`/matches/${match.id}`}
-                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#009270] hover:shadow-lg dark:border-white/10 dark:bg-[#131a22] dark:hover:border-[#009270]/70"
-                >
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.02]">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                      <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
-                      {match.status} · T20
-                    </span>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#007a5e] dark:bg-white/10 dark:text-slate-300">
-                      Innings {match.innings}
-                    </span>
-                  </div>
-
-                  <div className="p-4">
-                    <p className="text-sm font-extrabold text-slate-900 group-hover:text-[#009270] dark:text-white dark:group-hover:text-emerald-300">
-                      {match.title}
-                    </p>
-                    <div className="mt-3 space-y-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#009270]/15 text-[11px] font-black text-[#007a5e] dark:bg-[#009270]/25 dark:text-emerald-300">
-                          {getInitials(match.teamA)}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                          {match.teamA}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-[11px] font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-                          {getInitials(match.teamB)}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                          {match.teamB}
-                        </span>
-                      </div>
+              matches.map((match) => {
+                const sb = match.scoreboard;
+                return (
+                  <Link
+                    key={match.id}
+                    href={`/matches/${match.id}`}
+                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#009270] hover:shadow-lg dark:border-white/10 dark:bg-[#131a22] dark:hover:border-[#009270]/70"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.02]">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+                        <span className="h-2 w-2 rounded-full bg-rose-500" />
+                        {match.status} · T20
+                      </span>
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-[#007a5e] dark:bg-white/10 dark:text-slate-300">
+                        Innings {sb?.innings ?? match.innings}
+                      </span>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold text-[#009270] dark:border-white/10 dark:text-emerald-400">
-                      <span>Open Live Match Centre</span>
-                      <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                    <div className="p-4">
+                      <p className="truncate text-sm font-extrabold text-slate-900 group-hover:text-[#009270] dark:text-white dark:group-hover:text-emerald-300">
+                        {match.title}
+                      </p>
+
+                      <div className="mt-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#009270]/15 text-[11px] font-black text-[#007a5e] dark:bg-[#009270]/25 dark:text-emerald-300">
+                              {getInitials(match.teamA)}
+                            </span>
+                            <span className="truncate text-xs font-bold text-slate-800 dark:text-slate-200">
+                              {match.teamA}
+                            </span>
+                          </div>
+                          {sb ? (
+                            <span className="shrink-0 text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
+                              {sb.runs}-{sb.wickets}{" "}
+                              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                ({sb.overs})
+                              </span>
+                            </span>
+                          ) : null}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-[11px] font-black text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                              {getInitials(match.teamB)}
+                            </span>
+                            <span className="truncate text-xs font-semibold text-slate-600 dark:text-slate-300">
+                              {match.teamB}
+                            </span>
+                          </div>
+                          {sb?.target ? (
+                            <span className="shrink-0 text-[11px] font-bold tabular-nums text-slate-500 dark:text-slate-400">
+                              Target {sb.target}
+                            </span>
+                          ) : sb ? (
+                            <span className="shrink-0 text-[11px] font-semibold tabular-nums text-[#007a5e] dark:text-emerald-400">
+                              CRR {sb.runRate.toFixed(2)}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold text-[#009270] dark:border-white/10 dark:text-emerald-400">
+                        <span>Open Match Centre</span>
+                        <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              ))
+                  </Link>
+                );
+              })
             ) : (
-              <div className="space-y-3 md:col-span-2">
+              <div className="space-y-3 md:col-span-2 lg:col-span-3">
                 {error ? (
                   <p className="rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-xs font-medium text-slate-700 dark:border-slate-500/30 dark:bg-slate-500/10 dark:text-slate-200">
                     {error}
