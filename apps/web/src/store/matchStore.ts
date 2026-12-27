@@ -6,7 +6,11 @@ import type {
   ReactionType,
   ScoreboardDTO
 } from "@krikbuzz/shared";
-import { loadMatchSnapshot, saveMatchSnapshot } from "@/lib/offlineCache";
+import {
+  clearMatchSnapshot,
+  loadMatchSnapshot,
+  saveMatchSnapshot
+} from "@/lib/offlineCache";
 
 export interface FloatingReaction {
   id: number;
@@ -25,8 +29,10 @@ interface MatchState {
   floatingReactions: FloatingReaction[];
   lastSeq: number;
   lastSyncedAt: number | null;
+  hydratedMatchId: string | null;
   status: "connecting" | "live" | "reconnecting" | "offline";
   hydrateFromCache: (matchId: string) => Promise<void>;
+  resetMatch: (matchId: string) => void;
   applyBall: (ball: BallDTO, scoreboard: ScoreboardDTO) => void;
   applyCommentary: (seq: number, text: string) => void;
   addChat: (message: ChatDTO) => void;
@@ -72,6 +78,7 @@ export const useMatchStore = create<MatchState>((set, get) => ({
   floatingReactions: [],
   lastSeq: 0,
   lastSyncedAt: null,
+  hydratedMatchId: null,
   status: "connecting",
 
   hydrateFromCache: async (matchId) => {
@@ -84,25 +91,47 @@ export const useMatchStore = create<MatchState>((set, get) => ({
         chat: [],
         leaderboard: [],
         summary: null,
+        reactions: { fire: 0, clap: 0, shock: 0, six: 0 },
         lastSeq: 0,
-        lastSyncedAt: null
+        lastSyncedAt: null,
+        hydratedMatchId: null
       });
     }
 
-    const cached = await loadMatchSnapshot(matchId);
-    if (!cached) {
-      set({ matchId });
-      return;
+    try {
+      const cached = await loadMatchSnapshot(matchId);
+      if (cached && cached.lastSeq > get().lastSeq) {
+        set({
+          matchId,
+          scoreboard: cached.scoreboard,
+          balls: cached.balls,
+          lastSeq: cached.lastSeq,
+          lastSyncedAt: cached.savedAt
+        });
+      } else {
+        set({ matchId });
+      }
+    } finally {
+      set({ hydratedMatchId: matchId });
     }
-    if (cached.lastSeq > get().lastSeq) {
-      set({
-        matchId,
-        scoreboard: cached.scoreboard,
-        balls: cached.balls,
-        lastSeq: cached.lastSeq,
-        lastSyncedAt: cached.savedAt
-      });
+  },
+
+  resetMatch: (matchId) => {
+    if (cacheWriteTimer) {
+      clearTimeout(cacheWriteTimer);
+      cacheWriteTimer = null;
     }
+    void clearMatchSnapshot(matchId);
+    set({
+      matchId,
+      scoreboard: null,
+      balls: [],
+      leaderboard: [],
+      summary: null,
+      reactions: { fire: 0, clap: 0, shock: 0, six: 0 },
+      lastSeq: 0,
+      lastSyncedAt: null
+    });
   },
 
   applyBall: (ball, scoreboard) => {
@@ -110,7 +139,7 @@ export const useMatchStore = create<MatchState>((set, get) => ({
       if (state.balls.some((item) => item.seq === ball.seq)) {
         return state;
       }
-      const nextBalls = [ball, ...state.balls].slice(0, 120);
+      const nextBalls = [ball, ...state.balls].slice(0, 300);
       const nextSeq = Math.max(state.lastSeq, ball.seq);
       return {
         scoreboard,

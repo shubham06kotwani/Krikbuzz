@@ -4,7 +4,7 @@ import type { WSEvent } from "@krikbuzz/shared";
 import { useMatchStore } from "@/store/matchStore";
 import { WS_BASE } from "@/lib/api";
 
-export function useMatchSocket(matchId: string) {
+export function useMatchSocket(matchId: string, enabled = true) {
   const attemptRef = useRef(0);
   const applyBall = useMatchStore((state) => state.applyBall);
   const applyCommentary = useMatchStore((state) => state.applyCommentary);
@@ -13,9 +13,13 @@ export function useMatchSocket(matchId: string) {
   const setSummary = useMatchStore((state) => state.setSummary);
   const setReactions = useMatchStore((state) => state.setReactions);
   const spawnFloatingReaction = useMatchStore((state) => state.spawnFloatingReaction);
+  const resetMatch = useMatchStore((state) => state.resetMatch);
   const setStatus = useMatchStore((state) => state.setStatus);
 
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
     let ws: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
     let manuallyClosed = false;
@@ -54,6 +58,8 @@ export function useMatchSocket(matchId: string) {
         } else if (message.type === "reaction") {
           setReactions(message.counts);
           spawnFloatingReaction(message.reaction);
+        } else if (message.type === "reset") {
+          resetMatch(matchId);
         }
       };
 
@@ -79,6 +85,7 @@ export function useMatchSocket(matchId: string) {
       ws?.close();
     };
   }, [
+    enabled,
     matchId,
     applyBall,
     applyCommentary,
@@ -87,6 +94,7 @@ export function useMatchSocket(matchId: string) {
     setSummary,
     setReactions,
     spawnFloatingReaction,
+    resetMatch,
     setStatus
   ]);
 }

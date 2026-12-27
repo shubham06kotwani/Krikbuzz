@@ -16,7 +16,7 @@ import { attachWithReplay } from "./ws/replay.js";
 import { startDemoSimulator } from "./services/simulator.js";
 
 async function main() {
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: true, trustProxy: true });
 
   app.addContentTypeParser(
     "application/json",

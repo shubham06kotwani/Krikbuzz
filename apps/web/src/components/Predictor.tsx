@@ -20,14 +20,19 @@ interface PredictorProps {
 export function Predictor({ matchId, token }: PredictorProps) {
   const scoreboard = useMatchStore((state) => state.scoreboard);
   const [selected, setSelected] = useState<PredictionBucket | null>(null);
-  const [submittedOver, setSubmittedOver] = useState<number | null>(null);
+  const [submittedKey, setSubmittedKey] = useState<{
+    innings: number;
+    over: number;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const currentOver = scoreboard ? Math.floor(scoreboard.legalBalls / 6) : 0;
   const targetOver = currentOver + 1;
-  const alreadyPredicted = submittedOver === targetOver;
+  const alreadyPredicted =
+    submittedKey?.innings === scoreboard?.innings &&
+    submittedKey?.over === targetOver;
 
   async function submitPrediction() {
     if (!selected || !scoreboard || !token) {
@@ -61,7 +66,7 @@ export function Predictor({ matchId, token }: PredictorProps) {
         return;
       }
 
-      setSubmittedOver(targetOver);
+      setSubmittedKey({ innings: scoreboard.innings, over: targetOver });
       setMessage(`Locked in ${selected} runs for Over ${targetOver + 1}.`);
     } catch {
       setError("Network error while submitting prediction.");

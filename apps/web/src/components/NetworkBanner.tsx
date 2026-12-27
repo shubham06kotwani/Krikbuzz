@@ -77,7 +77,6 @@ export const NetworkBanner = memo(function NetworkBanner({
     const summary = `${latest.bowler} dismisses ${latest.batter}${latest.wicketType ? ` (${latest.wicketType})` : ""}! Score: ${scoreboard ? `${scoreboard.runs}-${scoreboard.wickets} (${scoreboard.overs})` : ""}`;
 
     setWicketToast(summary);
-    const toastTimer = setTimeout(() => setWicketToast(null), 5000);
 
     if (typeof Notification !== "undefined" && Notification.permission === "granted") {
       try {
@@ -89,9 +88,15 @@ export const NetworkBanner = memo(function NetworkBanner({
         // fallback to in-app toast already shown
       }
     }
-
-    return () => clearTimeout(toastTimer);
   }, [balls, scoreboard, alertsEnabled]);
+
+  useEffect(() => {
+    if (!wicketToast) {
+      return;
+    }
+    const toastTimer = setTimeout(() => setWicketToast(null), 5000);
+    return () => clearTimeout(toastTimer);
+  }, [wicketToast]);
 
   async function toggleWicketAlerts() {
     if (alertsEnabled) {

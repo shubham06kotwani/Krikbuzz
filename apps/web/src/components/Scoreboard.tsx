@@ -110,11 +110,16 @@ export const Scoreboard = memo(function Scoreboard({
   const [activeReaction, setActiveReaction] = useState<ReactionType | null>(null);
 
   const effectiveTarget = targetScore ?? scoreboard?.target ?? null;
-  const battingTeam = teamA ?? title.split(" vs ")[0] ?? "Team A";
-  const bowlingTeam = teamB ?? title.split(" vs ")[1] ?? "Team B";
+  const rawTeamA = teamA ?? title.split(" vs ")[0] ?? "Team A";
+  const rawTeamB = teamB ?? title.split(" vs ")[1] ?? "Team B";
+  const isSecondInnings = scoreboard?.innings === 2;
+  const battingTeam = isSecondInnings ? rawTeamB : rawTeamA;
+  const bowlingTeam = isSecondInnings ? rawTeamA : rawTeamB;
 
   useEffect(() => {
     if (!scoreboard) {
+      prevSeqRef.current = 0;
+      prevMilestoneRef.current = 0;
       return;
     }
     const latest = balls[0];
@@ -137,21 +142,28 @@ export const Scoreboard = memo(function Scoreboard({
       prevMilestoneRef.current = milestone;
       setMilestoneText(`${milestone} up for ${battingTeam}!`);
       anim = anim || "anim-milestone";
-      const clearM = setTimeout(() => setMilestoneText(null), 5000);
-      setPulseClass(anim);
-      const clearP = setTimeout(() => setPulseClass(""), 1100);
-      return () => {
-        clearTimeout(clearM);
-        clearTimeout(clearP);
-      };
     }
 
     if (anim) {
       setPulseClass(anim);
-      const timer = setTimeout(() => setPulseClass(""), 1100);
-      return () => clearTimeout(timer);
     }
   }, [balls, scoreboard, battingTeam]);
+
+  useEffect(() => {
+    if (!milestoneText) {
+      return;
+    }
+    const timer = setTimeout(() => setMilestoneText(null), 5000);
+    return () => clearTimeout(timer);
+  }, [milestoneText]);
+
+  useEffect(() => {
+    if (!pulseClass) {
+      return;
+    }
+    const timer = setTimeout(() => setPulseClass(""), 1100);
+    return () => clearTimeout(timer);
+  }, [pulseClass]);
 
   const derived = useMemo(() => {
     if (!scoreboard) {

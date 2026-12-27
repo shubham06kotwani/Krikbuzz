@@ -72,3 +72,22 @@ export async function loadMatchSnapshot(
     return null;
   }
 }
+
+export async function clearMatchSnapshot(matchId: string): Promise<void> {
+  try {
+    const db = await openDB();
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(matchId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  } catch {
+    // ignore cache clear errors
+  }
+}

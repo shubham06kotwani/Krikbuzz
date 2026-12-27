@@ -238,6 +238,7 @@ export default function MatchPage() {
   }>({ title: "Live Match Centre" });
 
   const hydrateFromCache = useMatchStore((state) => state.hydrateFromCache);
+  const hydratedMatchId = useMatchStore((state) => state.hydratedMatchId);
   const setLeaderboard = useMatchStore((state) => state.setLeaderboard);
   const addChat = useMatchStore((state) => state.addChat);
   const setReactions = useMatchStore((state) => state.setReactions);
@@ -325,7 +326,7 @@ export default function MatchPage() {
     return () => controller.abort();
   }, [id, setLeaderboard, addChat, setReactions]);
 
-  useMatchSocket(id);
+  useMatchSocket(id, hydratedMatchId === id);
 
   function handleLogout() {
     localStorage.removeItem("krikbuzz:token");

@@ -192,17 +192,17 @@ export async function recordBall(matchId: string, input: BallInput) {
     scoreboard
   });
 
-  if (txResult.overCompleted) {
-    await scoreOverPredictions(matchId, txResult.match.innings, txResult.completedOver);
-  }
-
-  void generateBallCommentary(matchId, txResult.created.id, ballDTO, scoreboard);
-
   const inningsEnded =
     txResult.inningsEnded ||
     (scoreboard.target !== null &&
       scoreboard.target !== undefined &&
       scoreboard.runs >= scoreboard.target);
+
+  if (txResult.overCompleted || inningsEnded) {
+    await scoreOverPredictions(matchId, txResult.match.innings, txResult.completedOver);
+  }
+
+  void generateBallCommentary(matchId, txResult.created.id, ballDTO, scoreboard);
 
   let matchEnded = false;
 
@@ -244,4 +244,5 @@ export async function resetDemoMatch(matchId: string) {
     })
   ]);
   await redis.del(`reactions:${matchId}`).catch(() => {});
+  await matchHub.publish(matchId, { type: "reset" });
 }

@@ -53,4 +53,5 @@ export type WSEvent =
   | { type: "chat"; message: ChatDTO }
   | { type: "leaderboard"; entries: LeaderboardEntry[] }
   | { type: "summary"; innings: number; highlights: string[] }
-  | { type: "reaction"; reaction: ReactionType; counts: Record<ReactionType, number> };
+  | { type: "reaction"; reaction: ReactionType; counts: Record<ReactionType, number> }
+  | { type: "reset" };
